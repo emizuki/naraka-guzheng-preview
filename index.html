@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1926">
+  <title>Naraka Guzheng Preview</title>
+  <link rel="icon" href="assets/zheng.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/Midi.js"></script>
+  <script defer src="instrument.js"></script>
+  <script defer src="player.js"></script>
+  <script defer src="assets/tones.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <header>
+      <div class="title">
+        <h1><span class="eyebrow"><img src="assets/zheng.svg" width="32" height="32" alt="">Naraka</span>Guzheng <em>Preview</em></h1>
+        <p class="guide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2.5"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.2h8"/></svg>
+          <span id="hint" role="status">Đang tải tiếng đàn…</span>
+        </p>
+      </div>
+      <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+      <button id="open" class="gold" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5 2 6a1.5 1.5 0 0 1 1.5-1.5H9L11.5 7H19a1.5 1.5 0 0 1 1.5 1.5V10M4.8 11.8A2.2 2.2 0 0 1 7 10h14a1 1 0 0 1 1 1.3l-1.9 7.2a1.5 1.5 0 0 1-1.5 1.1H4.4a1.4 1.4 0 0 1-1.4-1.7z"/></svg>
+        Mở MIDI
+      </button>
+    </header>
+
+    <section class="instrument" aria-label="Đàn guzheng">
+      <div class="bank" id="high" role="group" aria-label="Fa 4 đến Si 5"><span class="string" aria-hidden="true"></span></div>
+      <div class="bank" id="low" role="group" aria-label="Đô 3 đến Mi 4"><span class="string" aria-hidden="true"></span></div>
+    </section>
+
+    <div class="bottom">
+      <section class="player" aria-label="Nghe thử MIDI">
+        <div class="transport">
+          <button type="button" id="play" class="gold" aria-label="Phát" title="Phát" disabled>
+            <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.6q0-2.3 2-1l12 7.35q1.65 1.05 0 2.1L8 20.4q-2 1.3-2-1z"/></svg>
+            <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="5" height="17" rx="1.1"/><rect x="14" y="3.5" width="5" height="17" rx="1.1"/></svg>
+          </button>
+          <button type="button" id="stop" aria-label="Dừng" title="Dừng" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          </button>
+        </div>
+        <div class="track">
+          <div class="metadata">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="5.7" cy="18.1" rx="3.3" ry="2.8"/><ellipse cx="17.7" cy="16.1" rx="3.3" ry="2.8"/></svg>
+            <span id="filename" role="status">Thả tệp MIDI vào đây</span>
+            <span class="time"><span id="elapsed">0:00</span> <span class="slash">/</span> <span id="duration">0:00</span></span>
+          </div>
+          <input type="range" id="seek" aria-label="Vị trí phát" min="0" max="1" step="any" value="0" disabled>
+        </div>
+        <div class="volume">
+          <button type="button" id="mute" aria-label="Tắt tiếng" title="Tắt tiếng">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="cross" d="m16 10 5 5m0-5-5 5"/></svg>
+          </button>
+          <input type="range" id="volume" aria-label="Âm lượng" min="0" max="100" value="80" style="--fill:80%">
+        </div>
+        <p id="notice" role="alert"></p>
+      </section>
+      <footer><span></span>Made with <svg viewBox="0 0 24 24" aria-label="love"><path d="M12 21 3.5 12.3C-2 6.3 6.3-1.4 12 5.2c5.7-6.6 14 1.1 8.5 7.1z"/></svg> by Quỳnh<span></span></footer>
+    </div>
+  </main>
+  <div class="drop" aria-hidden="true">Thả tệp MIDI để mở</div>
+</body>
+</html>
