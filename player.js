@@ -10,6 +10,7 @@ const filename = document.querySelector('#filename');
 const notice = document.querySelector('#notice');
 
 let notes = [];
+let trackDuration = 0;
 let position = 0;
 let playing = false;
 let resumeOnRelease = false;
@@ -31,12 +32,12 @@ function timeLabel(seconds) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
-function showPosition(seconds) {
+function showPosition(seconds, fromSeek = false) {
+  if (seconds === position) return;
+  if (Math.floor(seconds) !== Math.floor(position)) elapsed.textContent = timeLabel(seconds);
   position = seconds;
-  const label = timeLabel(seconds);
-  if (elapsed.textContent !== label) elapsed.textContent = label;
-  seek.value = seconds;
-  seek.style.setProperty('--fill', `${seconds / seek.max * 100}%`);
+  if (!fromSeek) seek.valueAsNumber = seconds;
+  seek.style.setProperty('--fill', `${seconds / trackDuration * 100}%`);
 }
 
 function updateControls() {
@@ -53,7 +54,7 @@ function pause() {
   cancelAnimationFrame(frame);
   for (const source of sources) source.stop();
   sources.clear();
-  for (const key of keys.values()) key.classList.remove('ringing');
+  clearLights();
   playing = false;
   resumeOnRelease = false;
   updateControls();
@@ -81,16 +82,18 @@ function mixBlock(first, from, length) {
 
 function start() {
   enableAudio();
-  if (position >= Number(seek.max)) showPosition(0);
+  if (position >= trackDuration) showPosition(0);
   const origin = audio.currentTime + .025 - position;
   const next = notes.findIndex(note => note.time >= position);
   let visible = next === -1 ? notes.length : next;
+  // Tracks and folded octaves can strike one key together. Keep every voice in the mix.
+  const lastFlash = new Array(tones.length);
   let first = visible;
   while (first > 0 && notes[first - 1].time > position - release) first--;
 
   // Adjacent blocks share an exact sample boundary, even after a fractional seek.
   const originFrame = Math.round(origin * sampleRate);
-  const endFrame = Math.ceil(Number(seek.max) * sampleRate);
+  const endFrame = Math.ceil(trackDuration * sampleRate);
   let cursor = Math.round(position * sampleRate);
 
   function schedule() {
@@ -121,13 +124,16 @@ function start() {
     // Follow the frame reaching the speakers, not the lookahead used for audio.
     const heard = audio.getOutputTimestamp?.().contextTime ?? audio.currentTime;
     const now = heard - origin;
-    if (now >= Number(seek.max)) {
+    if (now >= trackDuration) {
       resetPlayback();
       return;
     }
     while (visible < notes.length && notes[visible].time <= now) {
-      const note = notes[visible++];
-      if (now - note.time < .2) light(note.pitch);
+      const { pitch, time } = notes[visible++];
+      const index = pitch - 48;
+      if (now - time >= .2 || lastFlash[index] === time) continue;
+      lastFlash[index] = time;
+      light(pitch);
     }
     if (now > position) showPosition(now);
     frame = requestAnimationFrame(draw);
@@ -161,10 +167,11 @@ async function loadFile(file) {
     return;
   }
   notes = sequence.sort((a, b) => a.time - b.time);
-  seek.max = Math.max(midi.duration, notes.at(-1).time + release);
+  trackDuration = Math.max(midi.duration, notes.at(-1).time + release);
+  seek.max = trackDuration;
   filename.textContent = file.name;
   filename.title = file.name;
-  duration.textContent = timeLabel(seek.max);
+  duration.textContent = timeLabel(trackDuration);
   resetPlayback();
 }
 
@@ -175,11 +182,11 @@ seek.addEventListener('input', () => {
     pause();
     resumeOnRelease = true;
   }
-  showPosition(seek.valueAsNumber);
+  showPosition(seek.valueAsNumber, true);
   updateControls();
 });
 seek.addEventListener('change', () => {
-  if (resumeOnRelease && position < Number(seek.max)) start();
+  if (resumeOnRelease && position < trackDuration) start();
   resumeOnRelease = false;
 });
 document.querySelector('#open').addEventListener('click', () => input.click());

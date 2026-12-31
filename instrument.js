@@ -2,6 +2,7 @@
 
 const keys = new Map();
 const shortcuts = new Map();
+const repeatAnimations = new Map();
 const hint = document.querySelector('#hint');
 const level = document.querySelector('#volume');
 const mute = document.querySelector('#mute');
@@ -37,6 +38,8 @@ function buildBank(bank, start, bindings, column) {
       if (event.detail === 0) playByHand(pitch);
     });
     key.addEventListener('animationend', event => {
+      // The shortcut's flash ends slightly before the disc's.
+      repeatAnimations.delete(key);
       if (event.animationName === 'pluck') key.classList.remove('ringing');
     });
     bank.append(key);
@@ -61,11 +64,23 @@ document.addEventListener('keydown', event => {
 
 function light(pitch) {
   const key = keys.get(pitch);
-  if (key.classList.contains('ringing')) {
-    for (const animation of key.getAnimations({ subtree: true })) animation.currentTime = 0;
-  } else {
+  if (!key.classList.contains('ringing')) {
     key.classList.add('ringing');
+    return;
   }
+
+  let flashes = repeatAnimations.get(key);
+  if (!flashes) {
+    flashes = key.getAnimations({ subtree: true })
+      .filter(a => a.animationName === 'pluck' || a.animationName === 'tag');
+    repeatAnimations.set(key, flashes);
+  }
+  for (const flash of flashes) flash.currentTime = 0;
+}
+
+function clearLights() {
+  repeatAnimations.clear();
+  for (const key of keys.values()) key.classList.remove('ringing');
 }
 
 const sampleRate = 44100;
