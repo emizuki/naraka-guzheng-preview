@@ -67,6 +67,8 @@ button {
 }
 button:disabled, input:disabled { cursor: default; }
 button:focus-visible, input:focus-visible { outline: 2px solid #ffde93; outline-offset: 4px; }
+.note:focus-visible { outline: none; }
+.note:focus-visible kbd { border-color: currentColor; }
 svg {
   flex: none;
   width: 1.45em;
